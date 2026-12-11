@@ -29,7 +29,7 @@ import moisture                         # noqa: E402
 import weather3                         # noqa: E402
 from solver3 import solve_surface, summarise   # noqa: E402
 
-RESULTS = HERE.parents[1] / "results"
+RESULTS = HERE.parent / "results"
 TABLES = RESULTS / "tables"
 TABLES.mkdir(parents=True, exist_ok=True)
 

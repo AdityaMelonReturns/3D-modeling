@@ -32,7 +32,7 @@ if str(HERE) not in sys.path:
 import rf_scene                                   # noqa: E402
 import rf_faces                                   # noqa: E402
 
-RES = HERE.parent / "results"
+RES = HERE / "results"
 
 
 def face_values(rf, pat, col, _report=[False]):

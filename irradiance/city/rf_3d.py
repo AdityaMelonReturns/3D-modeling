@@ -34,7 +34,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import rf_scene                                    # noqa: E402
 
-RES = HERE.parent / "results"
+RES = HERE / "results"
 
 
 def colour_faces(rf, pat, col, cmap_name, invert=False):

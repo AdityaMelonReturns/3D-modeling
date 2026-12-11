@@ -28,7 +28,7 @@ for p in (str(HERE.parent / "v1_v2"), str(HERE)):
 import moisture                         # noqa: E402
 from run_v3 import build_scene          # noqa: E402
 
-RES = HERE.parents[1] / "results"
+RES = HERE.parent / "results"
 (RES / "models").mkdir(parents=True, exist_ok=True)
 (RES / "figures").mkdir(parents=True, exist_ok=True)
 

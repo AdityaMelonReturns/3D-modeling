@@ -43,7 +43,7 @@ import weather3                                     # noqa: E402
 import raytrace                                     # noqa: E402
 from solver3 import solve_surface, summarise        # noqa: E402
 
-RESULTS = HERE.parent / "results"
+RESULTS = HERE / "results"
 RESULTS.mkdir(parents=True, exist_ok=True)
 
 
