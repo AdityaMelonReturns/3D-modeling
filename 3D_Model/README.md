@@ -116,12 +116,14 @@ Stage by stage:
 `output/<defect>/`: `measurements.json`, `interpretation.json`, point cloud, mesh, debug masks.
 `output/QWEN_REVIEW.md`: which photos Qwen approved, which masks it trusted, its severity calls.
 
-Known limits: needs a GPU pod; the scale step assumes a 15 cm ruler - the single-photo work later measured the ruler
-body at 17.0 cm, so these 3D sizes are ~13% too large; Qwen-4B's boxes need checking against hand-drawn ones.
+Known limits: needs a GPU pod; Qwen-4B's boxes need checking against hand-drawn ones.
+**Ruler length:** the code now uses the measured 17.0 cm ruler body (it used 15 cm before). The results in `output/`
+were produced with 15 cm, so their sizes are ~13% too large until the next GPU re-run.
 
 ## 5. Run it
 
 ```
+# dependencies: requirements.txt (the setup scripts install them on the pod); test: pytest -q tests
 # on a GPU pod, once:
 bash remote_setup_base_gpu.sh && bash remote_setup_final_gpu.sh
 # from the laptop, one defect:

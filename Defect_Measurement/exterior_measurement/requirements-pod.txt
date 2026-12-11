@@ -1,0 +1,8 @@
+# GPU pod part - segment_sam3.py (tested on an A100, Python 3.12, CUDA 12.9).
+# facebook/sam3 is gated: run `hf auth login` with an account that has access.
+torch==2.8.0
+transformers==5.27.1
+accelerate
+huggingface_hub
+pillow
+numpy

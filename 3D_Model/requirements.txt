@@ -1,0 +1,17 @@
+# GPU pod (see remote_setup_base_gpu.sh + remote_setup_final_gpu.sh, which install these in a conda env).
+# torch/torchvision: install from the CUDA index matching the pod, e.g.
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
+torch
+torchvision
+numpy==2.2.6
+opencv-python==5.0.0.93
+scipy==1.15.3
+pillow==12.3.0
+open3d==0.19.0
+trimesh==5.0.0
+huggingface_hub
+transformers>=5.0
+accelerate
+sam2 @ git+https://github.com/facebookresearch/sam2.git
+# Depth Anything 3 - installed from source with --no-deps by remote_setup_base_gpu.sh:
+#   git clone https://github.com/ByteDance-Seed/Depth-Anything-3.git && pip install --no-deps -e Depth-Anything-3

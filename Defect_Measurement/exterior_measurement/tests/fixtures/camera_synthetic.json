@@ -1,0 +1,27 @@
+{
+ "note": "synthetic camera for tests - invented location, not a real house",
+ "camera_E": 1000.0,
+ "camera_N": 1000.0,
+ "crs": "local metres",
+ "footprint_wkt": "POLYGON ((994 1015, 1006 1015, 1006 1024, 994 1024, 994 1015))",
+ "f_px": 1142.5184053936916,
+ "fw": [
+  0.0,
+  0.9902680687415704,
+  0.13917310096006544
+ ],
+ "rt": [
+  1.0,
+  0.0,
+  0.0
+ ],
+ "up": [
+  0.0,
+  -0.13917310096006544,
+  0.9902680687415704
+ ],
+ "W": 1600,
+ "H": 1200,
+ "hfov_deg": 70.0,
+ "pitch_deg": 8.0
+}

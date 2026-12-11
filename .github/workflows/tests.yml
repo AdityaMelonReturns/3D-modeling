@@ -1,0 +1,47 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  defect-measurement:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Defect_Measurement/defect_measurement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: sudo apt-get update && sudo apt-get install -y libgl1
+      - run: pip install -r requirements.txt
+      - run: pytest -q tests
+
+  exterior-measurement:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Defect_Measurement/exterior_measurement
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: sudo apt-get update && sudo apt-get install -y libgl1
+      - run: pip install -r requirements.txt
+      - run: pytest -q tests
+
+  3d-model:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 3D_Model
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: pip install numpy==2.2.6 scipy==1.15.3 pillow==12.3.0 pytest==8.4.2
+      - run: pytest -q tests

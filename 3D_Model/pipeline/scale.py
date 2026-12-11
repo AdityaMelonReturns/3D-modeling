@@ -15,7 +15,8 @@ import numpy as np
 from scipy import ndimage
 from PIL import Image
 
-RULER_LENGTH_M = 0.15  # 0-15cm marked ruler; ~5-10% uncertainty on exact tip-to-tip length
+RULER_LENGTH_M = 0.17  # blue body length, read from the printed cm ticks (Defect_Measurement: 17.0 cm, IQR 16.9-17.3);
+                       # the detector finds the whole blue body, not the 0-15 cm marks. Tape-check pending.
 
 
 def _largest_component(mask):
@@ -90,7 +91,7 @@ def cross_check_against_depth(ruler_result, depth_m, K, aspect_ratio_min=3.0):
     """
     Projects the ruler's two detected endpoints to 3D using Depth Pro's own
     metric depth map + intrinsics K, computes the 3D distance, and compares
-    to the known 0.15m ruler length.
+    to the known ruler body length (RULER_LENGTH_M).
 
     Returns dict(scale_source, correction_scalar, reliable, detail).
     `reliable=False` (aspect ratio too low -> oblique/foreshortened, or the
@@ -143,5 +144,5 @@ def cross_check_against_depth(ruler_result, depth_m, K, aspect_ratio_min=3.0):
         "known_ruler_length_m": RULER_LENGTH_M,
         "disagreement_pct": disagreement_pct,
         "detail": (f"Depth Pro predicted {depth_predicted_length*100:.1f}cm for a known "
-                   f"15cm ruler ({disagreement_pct:.1f}% off) -> applying {correction:.3f}x correction"),
+                   f"{RULER_LENGTH_M * 100:.0f}cm ruler ({disagreement_pct:.1f}% off) -> applying {correction:.3f}x correction"),
     }

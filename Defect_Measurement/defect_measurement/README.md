@@ -153,7 +153,8 @@ we can measure to about +-15-20%, but only when a standard object is visible on 
 ## 5. Run it
 
 ```
-pip install numpy opencv-python scikit-image scipy pillow torch sam2 scikit-learn
+pip install -r requirements.txt   # + requirements-sam2.txt only for NEW photos
+pytest -q tests                  # 8 regression tests (ruler, fake ruler, gravity, maths, library, end-to-end)
 python run.py                    # all 8 sets (uses cached SAM2 masks in output/<defect>/masks)
 python reference_acceptance.py   # library vs ruler test + trust table
 python train_depth_band.py       # depth classifier label status (needs 200 labels)

@@ -107,9 +107,30 @@ def sky_clearness(dni, dhi, zenith_rad):
     return ((dhi + dni) / dhi + z3) / (1.0 + z3)
 
 
+# Perez et al. (1993) fitted the coefficient table over roughly
+# 0.01 <= Delta <= 0.6. The expressions are linear in Delta and extrapolate
+# badly: past about 0.6 the gradation coefficient b turns positive, and
+# exp(b/cos zeta) then makes the horizon brighter than the zenith -- by eight
+# orders of magnitude at Delta = 0.9. Because sky_radiance() renormalises the
+# dome to DHI afterwards the hour's total energy still comes out right, so an
+# inverted dome would be invisible to any energy check; it would just move the
+# hour's diffuse onto the horizon ring, where neighbours and trees block it.
+#
+# This is a guard rail, not a correction. Over a synthetic Pacific-Northwest
+# year (8,760 h, 4,302 with DHI > 1) the raw Delta peaks at 0.44 and never
+# reaches the ceiling, because DHI and air mass are anti-correlated -- by the
+# time air mass is large there is little diffuse left to scale. Annual diffuse
+# on four orientations, unobstructed and with the horizon blocked below 20
+# degrees, is identical to 0.0% with and without the clamp. It exists so that
+# a different climate, a bad weather file or a unit slip cannot silently turn
+# the sky upside down. Radiance's gendaymtx bounds the same quantity.
+DELTA_MIN, DELTA_MAX = 0.01, 0.6
+
+
 def sky_brightness(dhi, airmass, dni_extra):
-    """Perez delta."""
-    return dhi * np.maximum(airmass, 1e-6) / np.maximum(dni_extra, 1e-6)
+    """Perez delta, clamped to the range the coefficient table was fitted over."""
+    delta = dhi * np.maximum(airmass, 1e-6) / np.maximum(dni_extra, 1e-6)
+    return np.clip(delta, DELTA_MIN, DELTA_MAX)
 
 
 def perez_coefficients(eps, delta, zenith_rad):

@@ -21,6 +21,8 @@ flowchart TD
 
 ## Run
 ```
+pip install -r requirements.txt                    # laptop part (requirements-pod.txt on the GPU pod)
+pytest -q tests                                    # 6 tests on a synthetic house - no private data needed
 # once, on a GPU pod (facebook/sam3 is gated - `hf auth login` first):
 bash pod_setup.sh && python segment_sam3.py        # -> masks/
 # then anywhere (CPU):

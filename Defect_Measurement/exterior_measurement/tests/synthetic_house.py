@@ -26,8 +26,11 @@ def row_for(cam, x, z, d):
     return (lo + hi) / 2
 
 
-def build(pid):
-    cam = StreetCamera(json.load(open(os.path.join(HERE, "data", "houses", pid, "camera.json"))))
+FIXTURE = os.path.join(HERE, "tests", "fixtures", "camera_synthetic.json")
+
+
+def build(camera_json=FIXTURE):
+    cam = StreetCamera(json.load(open(camera_json)))
     Hh, W = cam.H, cam.W
     house = np.zeros((Hh, W), bool); roof = np.zeros_like(house); door = np.zeros_like(house)
     cols = [x for x in range(W) if cam.hits(float(x))]
@@ -57,8 +60,7 @@ def build(pid):
 
 
 if __name__ == "__main__":
-    pid = sorted(os.listdir(os.path.join(HERE, "data", "houses")))[0]
-    cam, im, cols = build(pid)
+    cam, im, cols = build()
     gray = np.zeros((im.h, im.w), np.uint8)
     r, ctx = H.measure_ruler(im, gray, cols[::16])
     g = H.measure_geometry(im, cam, ctx["st"])

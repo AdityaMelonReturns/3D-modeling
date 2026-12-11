@@ -168,4 +168,6 @@ def wetness_class(hours):
     out[h > 1000] = "frequently damp"
     out[h > 2500] = "persistently wet"
     out[h > 4500] = "almost always wet"
-    return out
+    # a scalar in gives a plain string back, not a 0-d object array that the
+    # caller has to index to use
+    return str(out.item()) if out.ndim == 0 else out

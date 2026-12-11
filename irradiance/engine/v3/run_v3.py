@@ -159,7 +159,7 @@ def main() -> int:
     print("\n  TIME OF WETNESS — the surfaces that stay wet longest")
     top = df.sort_values("hours_wet_mean", ascending=False).head(5)
     for _, r in top.iterrows():
-        cls = moisture.wetness_class(np.array([r.hours_wet_mean]))[0]
+        cls = moisture.wetness_class(r.hours_wet_mean)
         print(f"    {r.surface:18s} az {r.azimuth_deg:6.1f}  "
               f"{int(r.hours_wet_mean):5d} h/yr  ({cls}), "
               f"longest unbroken spell {int(r.longest_wet_spell_h)} h")
