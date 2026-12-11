@@ -33,7 +33,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest -q tests
 
-  3d-model:
+  model-3d:
     runs-on: ubuntu-latest
     defaults:
       run:
