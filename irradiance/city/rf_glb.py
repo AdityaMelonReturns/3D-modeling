@@ -31,6 +31,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import rf_scene                                   # noqa: E402
 import rf_faces                                   # noqa: E402
+import _inputs                                    # noqa: E402
 
 RES = HERE / "results"
 
@@ -215,10 +216,14 @@ def write_roofs_json(tag, pat, out):
     return len(rows)
 
 
+@_inputs.guard
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="R1")
     a = ap.parse_args()
+
+    _inputs.require_scene(rf_scene.DATA)
+    _inputs.require_results(RES, f"{a.tag}_patches.csv", f"{a.tag}_surfaces.csv")
 
     rf = rf_scene.load()
     pat = pd.read_csv(RES / f"{a.tag}_patches.csv")

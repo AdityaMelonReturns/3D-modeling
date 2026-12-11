@@ -35,18 +35,31 @@ def pvlib_poa(wx, azimuth, tilt, albedo=0.2):
     return np.nan_to_num(np.asarray(out["poa_global"]))
 
 
+def ground_plane(size=600.0):
+    """A large flat ground at z = 0 for the view-factor test."""
+    import trimesh
+    g = trimesh.creation.box(extents=(size, size, 0.2))
+    g.apply_translation([0.0, 0.0, -0.1])
+    return g
+
+
 @pytest.mark.parametrize("azimuth,tilt,name", ORIENTATIONS)
 def test_unobstructed_plane_agrees_with_pvlib(wx, azimuth, tilt, name):
     """No occluders, so the only thing under test is the transposition chain."""
-    s = flat_surface(azimuth, tilt)
-    r = solve_surface(s, wx, occluders=[], albedo=0.2, keep_hourly=False)
+    # pvlib's get_total_irradiance always includes a ground-reflected term,
+    # so ours must see ground too or a vertical wall is compared against a
+    # number containing GHI*rho*0.5 that we never computed.
+    g = ground_plane()
+    s = flat_surface(azimuth, tilt, at=(0.0, 0.0, 10.0))
+    r = solve_surface(s, wx, occluders=[(g, 0.0)], albedo=0.2, ground_mesh=g,
+                      ground_samples=4000, keep_hourly=False)
 
     ours = summarise(r)["kwh_m2_mean"]
     theirs = pvlib_poa(wx, azimuth, tilt).sum() / 1000.0
 
     assert theirs > 0, "reference produced no energy"
     rel = abs(ours - theirs) / theirs
-    assert rel < 0.08, (
+    assert rel < 0.05, (
         f"{name}: ours {ours:.1f} vs pvlib {theirs:.1f} kWh/m2 ({rel:.1%} apart)")
 
 
@@ -55,14 +68,6 @@ def test_south_beats_north(wx):
     south = solve_surface(flat_surface(180.0, 30.0), wx, [], keep_hourly=False)
     north = solve_surface(flat_surface(0.0, 30.0), wx, [], keep_hourly=False)
     assert summarise(south)["kwh_m2_mean"] > summarise(north)["kwh_m2_mean"] * 1.2
-
-
-def ground_plane(size=600.0):
-    """A large flat ground at z = 0 for the view-factor test."""
-    import trimesh
-    g = trimesh.creation.box(extents=(size, size, 0.2))
-    g.apply_translation([0.0, 0.0, -0.1])
-    return g
 
 
 @pytest.mark.parametrize("tilt", [0.0, 30.0, 60.0, 90.0])

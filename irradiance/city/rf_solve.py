@@ -37,6 +37,7 @@ for p in (str(V2), str(V3), str(HERE)):
         sys.path.insert(0, p)
 
 import rf_scene                                     # noqa: E402
+import _inputs                                      # noqa: E402
 import canopy                                       # noqa: E402
 import moisture                                     # noqa: E402
 import weather3                                     # noqa: E402
@@ -78,6 +79,7 @@ import solver3                             # noqa: E402
 solver3.occlude = _patch_occlude
 
 
+@_inputs.guard
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--patch", type=float, default=2.0, help="patch size, metres")
@@ -87,6 +89,9 @@ def main() -> int:
     ap.add_argument("--year", type=int, default=2023)
     ap.add_argument("--tag", default="R1")
     a = ap.parse_args()
+
+    _inputs.require_scene(rf_scene.DATA)
+    RESULTS.mkdir(parents=True, exist_ok=True)
 
     print("=== Cedar River (R1) — irradiance on measured LoD2 geometry ===\n")
     t0 = time.time()

@@ -1,0 +1,13 @@
+# Core: everything the engine, the tests and house mode need.
+# Versions the published results were produced with (python 3.10+).
+
+numpy==1.26.4
+pandas==2.0.3
+scipy==1.15.2
+pvlib==0.15.2            # solar position, TMY fetch, reference transposition
+trimesh==5.1.0           # mesh IO, GLB read/write
+matplotlib==3.8.2        # figures and the colour ramps baked into the GLBs
+pillow==12.3.0
+pytest==9.2.0
+
+# City mode also needs requirements-city.txt.

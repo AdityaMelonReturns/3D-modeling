@@ -79,14 +79,66 @@ geometry  +  weather
 
 Weather: **PVGIS** typical year for irradiance, **Open-Meteo ERA5** for rain,
 wind, temperature and humidity — all surface variables from one real year, so
-storms are windy (they are 1.13× the annual mean here). Mixing a synthetic
-typical year's wind with a real year's rain breaks the correlation that drives
-wind-driven rain entirely.
+storms are windy. Mixing a synthetic typical year's wind with a real year's
+rain breaks the correlation that drives wind-driven rain entirely.
+
+### The equations
+
+The short version; **[docs/PHYSICS.md](docs/PHYSICS.md)** has every formula,
+every constant, the angle conventions and the test that guards each one.
+
+Angles are ENU throughout: azimuth **α** clockwise from north (0 = N, 180 = S),
+tilt **β** from horizontal (0 = flat roof, 90 = wall). The outward normal is
+`n = (sin α sin β, cos α sin β, cos β)`.
+
+**Sun** — three terms, every hour, summed to kWh/m²/yr:
+
+```
+POA = DNI·max(cos θ,0)·V        beam, ray-traced to the sun
+    + Σ₁₄₅ L·max(n·d,0)·ω·V     sky, Perez radiance over the Tregenza dome
+    + GHI·ρ·F_ground            ground, ρ = 0.2
+```
+
+`V` is visibility along that ray — 0 blocked, 1 clear, or the product of tree
+transmittances passed through. `L` is normalised so `Σ L cos ζ ω = DHI`, which
+makes diffuse energy conserved by construction. `F_ground` is measured by ray
+casting and converges on the analytic `½(1 − cos β)`.
+
+**Rain** — free fall plus the ISO 15927-3 wind-driven term, generalised from a
+vertical wall to any tilt:
+
+```
+R_driving = R·max(cos β,0) + (2/9)·v·R^(8/9)·sin β·max(cos(D−α),0)
+```
+
+At β = 0 this is pure free fall; at β = 90 it reduces exactly to the ISO wall
+formula. R is mm/h on the horizontal, v the 10 m wind in m/s, D the direction
+the wind blows from.
+
+**Wetness** — an hourly film balance, which is what actually predicts decay:
+
+```
+W ← min(W + R_driving − E, 0.30 mm)          wet while W > 0.02 mm
+E = Δ/(Δ+γ)·Rn/λ + γ/(Δ+γ)·[6.43(1+0.536u)·VPD/λ]/24        (Penman)
+```
 
 ### Validated, not asserted
 
+`python -m pytest` — **120 tests, ~20 s, no network required.**
+
 | Check | Result |
 |---|---|
+| Sky dome solid angle | 6.2832 sr — 2π exactly |
+| Diffuse energy conserved | **< 0.5%** annual, < 1% worst hour |
+| vs pvlib, 5 orientations, ground included | **all within 3.4%** |
+| Ground view factor vs `½(1 − cos β)` | within **0.04** at 0°, 30°, 60°, 90° |
+| Overcast dome never inverts | horizon ring < 35% of diffuse |
+| Rain at β = 0 / β = 90 | reduces to free fall / ISO wall form |
+| Sun shortens a wet spell | the headline finding, as an assertion |
+| Water balance closes | evaporation ≤ rain, always |
+| City face mapping | 3,256 surface names reproduce the solver's exactly |
+
+---|---|
 | Sky dome solid angle | 6.2832 sr — 2π exactly |
 | Annual diffuse energy conserved | **0.33%** |
 | vs pvlib, unobstructed plane, 5 orientations | **all within 3%** |
@@ -100,16 +152,18 @@ wind-driven rain entirely.
 |---|---|
 | `engine/v1_v2/` | photo pipeline (EXIF → CLIP filter → video frames → COLMAP prep) and the v2 engine (`skymodel`, `scene`, `solver2`, `raytrace`) |
 | `engine/v3/` | current engine: `solver3`, `moisture`, `canopy`, `weather3`, plus scene definitions |
-| `city/` | Cedar River adapter: `rf_scene` (load + orient + plane-cluster), `rf_solve` (Embree), `rf_glb` (coloured scene export), `viewer_index.html` |
+| `city/` | Cedar River adapter: `rf_scene` (load + orient + plane-cluster), `rf_faces` (values onto triangles), `rf_solve` (Embree), `rf_glb` (coloured scene export), `viewer_index.html` |
 | `runpod/` | GPU runbook — only needed for photogrammetry |
-| `docs/` | `DESIGN_house_study.md` (full House 1 write-up), `irradiance_brief.docx`, `results/house/` + `results/city/` |
+| `tests/` | 120 tests; no network or scene data needed |
+| `docs/` | [`PHYSICS.md`](docs/PHYSICS.md) — every formula, constant and angle convention; the House 1 write-up; `results/house/` + `results/city/` |
 
 ---
 
 ## Running it
 
 ```bash
-pip install numpy pandas scipy pvlib trimesh matplotlib pillow embreex
+pip install -r requirements.txt
+python -m pytest          # 120 tests, ~20 s
 
 # one house, from a scene definition — ~30 s, CPU
 cd engine/v3 && python run_v3.py --spec scene_house1.json --tag house1 --patch 0.3
@@ -117,7 +171,7 @@ cd engine/v3 && python run_v3.py --spec scene_house1.json --tag house1 --patch 0
 # a city, from digital-cousin scene.glb + scene.json + trees.json
 cd city && python rf_solve.py --patch 2.5 --buildings all --roofs-only
 python rf_glb.py            # coloured GLBs + viewer + index.html
-cd ../results && python -m http.server 8777    # open 127.0.0.1:8777/index.html
+cd results && python -m http.server 8777       # open 127.0.0.1:8777/index.html
 ```
 
 `city/` expects `scene.glb`, `scene.json` and `trees.json` in `../data/`.

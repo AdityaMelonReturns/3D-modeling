@@ -1,0 +1,9 @@
+# City mode only: Intel Embree via trimesh, for ray tracing a whole
+# neighbourhood. 1.3M occluder faces at ~4.4M rays/s.
+#
+# Without it occlusion falls back to a pure-NumPy intersector and a full
+# Cedar River run goes from about 2 hours to roughly a day. Nothing in the
+# test suite needs it, so CI installs the core set only.
+
+-r requirements.txt
+embreex==4.4.0.post1

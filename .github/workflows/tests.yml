@@ -45,3 +45,20 @@ jobs:
           python-version: "3.10"
       - run: pip install numpy==2.2.6 scipy==1.15.3 pillow==12.3.0 pytest==8.4.2
       - run: pytest -q tests
+
+  irradiance:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: irradiance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: sudo apt-get update && sudo apt-get install -y libgl1
+      - run: pip install -r requirements.txt
+      # The city tests skip without the licensed Cedar River scene, so this
+      # runs the physics: sky dome, Perez, transposition against pvlib,
+      # ground view factor, the rain split and the water balance. No network.
+      - run: pytest -q
