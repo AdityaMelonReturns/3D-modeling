@@ -125,3 +125,34 @@ def _oriented_normals(rf, kind):
             flip = np.einsum("ij,ij->i", n[idx, :2], away) < 0
             n[idx[flip]] *= -1
     return n
+
+
+def face_surface_names(rf, kind="roof", known=None):
+    """Surface name per face, including the sub-threshold slivers.
+
+    `surface_faces` only names faces on planes the solver actually produced.
+    The leftovers are dormer cheeks and slivers below the 2 m2 threshold; they
+    still have to be painted, and painting them grey speckles 15% of the roof
+    area. Each gets the plane of its OWN building whose normal best matches its
+    own, which is the same rule `face_values` uses to fill them, so a
+    north-facing sliver keeps reading as north-facing.
+
+    `known` optionally restricts the candidates to surfaces that have a value.
+    """
+    mesh = rf.roof_mesh if kind == "roof" else rf.wall_mesh
+    fb = rf.roof_bid if kind == "roof" else rf.wall_bid
+    names = np.full(len(mesh.faces), None, dtype=object)
+
+    by_building = {}
+    for name, (faces, nrm) in surface_faces(rf, kind).items():
+        if known is not None and name not in known:
+            continue
+        names[faces] = name
+        by_building.setdefault(int(name[1:5]), []).append((nrm, name))
+
+    normals = _oriented_normals(rf, kind)
+    for f in np.flatnonzero(names == None):            # noqa: E711
+        cand = by_building.get(int(fb[f]))
+        if cand:
+            names[f] = max(cand, key=lambda c: float(normals[f] @ c[0]))[1]
+    return names

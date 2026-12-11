@@ -332,7 +332,190 @@ rainfall ranks these two exactly the wrong way round.
 
 ---
 
-## 6. Weather
+## 6. Which patches are real
+
+A patch centre laid on a roof plane can land **inside** a neighbouring LoD2
+solid, because reconstructed solids overlap. Such a patch sees none of the 145
+sky patches, so the solver records zero beam, zero diffuse, zero ground
+reflection, zero rain and zero wetness. Those zeros are artifacts of the
+reconstruction, not measurements of a dark roof.
+
+**The test is `svf == 0`.** A patch that can see no part of a 2π hemisphere is
+enclosed; an exposed surface, however deeply shaded, retains some small view.
+In Cedar River R1 every one of the 2,487 affected patches has `svf = 0.000`
+*and* zero sun *and* zero rain *and* zero wetness simultaneously, so this is an
+unambiguous test rather than a threshold that needs tuning.
+
+```
+35,972 roof patches
+  33,485 valid     (93.1%)
+   2,487 buried    (6.9%)   → excluded from every mean and every colour scale
+
+3,256 roof planes
+   3,253 carried forward
+       3 entirely buried, dropped
+     431 partly buried, keep their valid patches
+```
+
+Carrying the zeros through did three things:
+
+1. **Biased every area-weighted mean low** by about 7% — the headline sun
+   figure moved from 913 to **981 kWh/m²/yr** and wetness from 2,926 to
+   **3,153 h/yr** once they were removed.
+2. **Anchored every percentile colour scale at zero.** Real wetness spans
+   2,564–3,507 h — a 943 h range. With the zeros in, the 2nd percentile is 0,
+   so that whole range occupies the top fifth of the ramp and every roof,
+   open or sheltered, renders the same alarming red. This is a plotting bug
+   that looks exactly like a physics bug, and it was reported as one.
+3. **Made a genuinely dark north slope indistinguishable** from a modelling
+   artifact.
+
+The physics was re-verified separately and is correct: within narrow
+driving-rain bands, brighter patches are **157–291 hours drier** in 5 of 6
+bands, and across 546 buildings carrying both slopes the south slope is **289
+hours drier** than the north. The raw positive correlation between sun and
+wetness (r = +0.70) is a confound — exposed patches catch more sun *and* more
+rain, and rain dominates.
+
+→ `engine/v3/validity.py`, guarded by `tests/test_validity.py`
+
+---
+
+## 7. What the field predicts
+
+Hours wet and kWh/m² are intermediate quantities. These are the mechanisms
+they feed. All six are **indices built from published thresholds**, not models
+calibrated against surveyed buildings — they rank surfaces, they do not
+predict dates.
+
+### 7.1 Moss and algae
+
+Colonisation needs water for long enough to metabolise *and* shade — direct
+sun both desiccates and delivers UV. The two are each necessary, so they
+**multiply**; averaging them would call a bone-dry shaded roof and a soaking
+sunlit roof both "moderate", when neither supports growth.
+
+```
+wet   = ramp(hours_wet, 1500, 3000)
+shade = 1 − ramp(kWh/m²,  400, 1100)
+index = wet · shade · (0.80 + 0.20·ramp(longest_spell_h, 24, 72))
+```
+
+`ramp(x, lo, hi)` is 0 below `lo`, 1 above `hi`, linear between.
+
+| Threshold | Value | Why |
+|---|---|---|
+| wet floor / ceiling | 1,500 / 3,000 h/yr | below, growth is slow and patchy; above, moisture has stopped limiting |
+| sun floor / ceiling | 400 / 1,100 kWh/m²/yr | below, deeply shaded; above, an open plane that dries hard |
+| spell length | 24 → 72 h | one long unbroken wet period matters more than the same hours split up |
+
+Bands: 0.25 *possible* · 0.45 *likely* · 0.65 *very likely* · 0.85 *near
+certain*. The scale is **absolute, not percentile-stretched** — stretching it
+would make the worst roof in any neighbourhood look equally bad everywhere.
+
+**Not modelled:** nutrient supply and spore availability (a roof under a tree
+gets no credit for the litter it collects), surface material and texture,
+pitch-driven run-off, coatings and biocides, and zinc or copper flashing that
+suppresses growth for metres downslope. Material matters enormously and we do
+not know it.
+
+### 7.2 Timber decay
+
+Decay fungi need free water **and** warmth together. Viitanen's dose-response
+work on Scots pine and spruce — which underpins the VTT mould model and the
+ASHRAE 160 criteria — puts the practical floor near 5 °C: below that, growth
+effectively stops whatever the wetness. Hours wet alone therefore overstates
+risk in a cold damp climate, which is precisely this climate.
+
+```
+decay_hours = Σ_hours  wet(h) · ramp(T(h), 5 °C, 25 °C)
+```
+
+Reported in hours, not as a 0–1 index, so it can be compared against the raw
+wet hours it refines. Bands at 150 / 600 / 1,500 h.
+
+### 7.3 Freeze–thaw
+
+Spalling of masonry, render and tile needs the surface to be wet **and** to
+cross zero. A dry frost does nothing; a wet mild winter does nothing. What
+counts is the number of **transitions**, so 48 hours continuously frozen is
+one cycle, not 48.
+
+```
+cycles = Σ_hours  wet(h) ∧ (T(h−1) > 0 °C ∧ T(h) ≤ 0 °C)
+```
+
+7.2 and 7.3 both need the hourly film series per patch. The city run does not
+keep it — 35,972 patches × 8,760 hours would be 2.5 GB — so they run in the
+house pipeline, where the arrays are already in memory.
+
+→ `engine/v3/risk.py`, guarded by `tests/test_risk.py`
+
+### 7.4 Solar PV
+
+```
+kWp    = area · 0.70 · 0.20 · 1 kW/m²        (STC)
+kWh/yr = POA · area · 0.70 · 0.20 · 0.80
+```
+
+| Constant | Value | Source |
+|---|---|---|
+| module efficiency | 0.20 | mono-Si ships at 0.20–0.23; the conservative end |
+| performance ratio | 0.80 | inverter, temperature derate, soiling, mismatch, wiring — the standard planning figure for a temperate maritime climate |
+| usable fraction | 0.70 | fire-access setbacks, vents, flues, dormers, valleys, edge zone |
+| minimum plane | 10 m², 650 kWh/m²/yr | below either, no installer quotes |
+
+POA here is the **shaded** plane-of-array total, so tree and neighbour shading
+is already in it — which is the whole reason to compute this from the solved
+field rather than from a map of roof areas. Specific yield (kWh per kWp per
+year) is `POA × PR`, and lands at 700–1,000 for the Pacific Northwest, which
+is the sanity bound the tests assert.
+
+R1: **23.5 MWp** across 168,179 m² of roof, **18.5 GWh/yr**, with 2,436 of
+3,253 planes worth quoting.
+
+### 7.5 Rainwater and drainage
+
+The driving-rain total already carries the free-fall term `R·cos β`, so
+`wdr × plane area` is the volume arriving on that plane in litres per year,
+with tilt accounted for.
+
+```
+run-off     = wdr · area · 0.85
+harvestable = run-off − events · 0.5 mm · area
+peak flow   = max_hourly_rain · area · 0.85 / 3600      l/s
+```
+
+0.85 is the usual run-off coefficient for tile and sheet metal; a porous or
+deeply textured covering is lower. The 0.5 mm first flush is the diverted
+volume per event, carrying dust, moss debris and bird fouling.
+
+**Peak flow is a floor, not a design figure.** An hourly series understates a
+true design storm, which is set by a short burst rather than an hour's mean —
+use a local rainfall-intensity standard for actual gutter sizing.
+
+R1: **174 Ml/yr** of roof run-off.
+
+### 7.6 UV and coating life
+
+Coatings, sealants, membranes and plastics age with cumulative solar dose, and
+manufacturers' accelerated weathering is quoted against total received energy.
+About 5% of broadband POA is UV at sea level, so
+
+```
+UV dose = POA · 0.05        kWh/m²/yr
+```
+
+This is a scaling of POA, so it cannot reorder anything — which is why it
+appears in the click panel and gets no map layer of its own. It says which
+elevation reaches a repaint first, not when. Bands at 400 / 700 / 1,000
+kWh/m²/yr: *sheltered* → *moderate* → *high* → *severe*.
+
+→ `engine/v3/potential.py`, guarded by `tests/test_potential.py`
+
+---
+
+## 8. Weather
 
 | Source | Supplies |
 |---|---|
@@ -353,7 +536,7 @@ Fetched once, then cached in `cache/`. The simulation year is **2023** — a
 
 ---
 
-## 7. Everything that is approximate
+## 9. Everything that is approximate
 
 Stated rather than buried:
 
@@ -365,17 +548,20 @@ Stated rather than buried:
 - **145 sky patches** under-resolve the circumsolar peak at low sun: 0.67% of
   daylight hours, 0.33% of annual energy.
 - **Sun binned to 2°, rain to 5°.**
-- **~660 of 35,972 R1 patches read exactly 0** — patches buried inside thin
-  LoD2 solids where the ray offset fails. They pull the average down. At plane
-  level only 3 of 3,256 survive, so the map is clean.
+- **2,487 of 35,972 R1 patches are buried** inside overlapping LoD2 solids and
+  are excluded — see section 6. The exclusion is reported on every run and in
+  the viewer's legend; it is never silent.
+- **The six predictions in section 7 are uncalibrated indices.** They rank
+  surfaces from published thresholds. None has been checked against inspection
+  data, and none knows the roof material.
 - **House 1 only:** photo-estimated dimensions, wall directions carry **26°**
   of uncertainty. None of this applies to the city, where geometry is measured.
 
 ---
 
-## 8. What is checked automatically
+## 10. What is checked automatically
 
-`python -m pytest` — 120 tests, about 20 seconds, no network needed.
+`python -m pytest` — 192 tests, about 25 seconds, no network needed.
 
 | Check | Result |
 |---|---|
@@ -389,3 +575,16 @@ Stated rather than buried:
 | Water balance closes | evaporation ≤ rain, always |
 | City face mapping | 3,256 surface names reproduce the solver's exactly |
 | Ridge stays sharp | median error < 20 kWh/m²/yr per plane |
+| Buried patch test is not a tuned threshold | `svf > 1e-9`, and 1e-12 still fails |
+| Buried zeros collapse a percentile scale | reproduced, then excluded |
+| Moss needs both drivers | dry-shaded < 0.05, wet-sunny < 0.05, wet-shaded > 0.9 |
+| Moss ranks north above south slope | the House 1 contrast, as an assertion |
+| Decay ignores cold wet hours | 100 h at 2 °C scores 0.0 |
+| Freeze–thaw counts transitions | 48 h frozen = **one** cycle |
+| PV: two routes to the same kWh agree | kWp × specific yield = POA × area × PR |
+| PV specific yield 700–1,000 kWh/kWp | Pacific Northwest sanity bound |
+| Run-off units | 1,000 mm on 1 m² = 1,000 l |
+| Harvest never goes negative | a dry year of brief showers |
+| uint16 layer round-trip | error < one quantisation step |
+| No real value collides with the NODATA sentinel | 10,000 values, 0 collisions |
+| Browser ramp tracks matplotlib | within matplotlib's own 256-entry staircase |
