@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+
+# Large model checkpoints (download separately - see each README)
+**/checkpoints/
+
+# Archives
+*.zip
+
+# Exterior measurement: assessor photos are internal, Mapillary is CC BY-SA - never pushed
+Defect_Measurement/exterior_measurement/data/
+Defect_Measurement/exterior_measurement/data_zip/
+Defect_Measurement/exterior_measurement/masks/
+Defect_Measurement/exterior_measurement/results/overlays/
+
+# Run logs
+**/output/run_*.log
