@@ -1,0 +1,258 @@
+{
+  "_comment": [
+    "A worked scene for the v2 engine. The building geometry here is ASSUMED,",
+    "per the lead's direction that real geometry will come from satellite",
+    "outlines + LiDAR heights. Each field below maps onto what that pipeline",
+    "produces:",
+    "",
+    "  footprint        <- building outline polygon from satellite imagery",
+    "  eave_height      <- LiDAR: height where the wall stops",
+    "  ridge_height     <- LiDAR: height of the roof ridge",
+    "  neighbours       <- the same two things for adjacent buildings",
+    "  trees            <- LiDAR canopy height model (position, height, radius)",
+    "",
+    "Awnings, porches, carports and dormers are declared explicitly. LiDAR at",
+    "typical density does not resolve a 1 m awning, and guessing one from a",
+    "point cloud is not defensible - but they shade a lot, so they belong in",
+    "the model as stated assumptions.",
+    "",
+    "Coordinates are local ENU metres: +x east, +y north, +z up.",
+    "Azimuths are degrees from true north (0 = N, 90 = E, 180 = S, 270 = W)."
+  ],
+  "name": "v3 worked example - suburban house, seasonal canopies, moisture balance",
+  "site": {
+    "lat": 47.2089,
+    "lon": -123.1094,
+    "tz": "Etc/GMT+8",
+    "alt": 45
+  },
+  "building": {
+    "_note": "L-shaped footprint, the commonest real plan. Satellite outlines are polygons, not rectangles.",
+    "footprint": [
+      [
+        -6.0,
+        -4.5
+      ],
+      [
+        6.0,
+        -4.5
+      ],
+      [
+        6.0,
+        1.5
+      ],
+      [
+        1.5,
+        1.5
+      ],
+      [
+        1.5,
+        4.5
+      ],
+      [
+        -6.0,
+        4.5
+      ]
+    ],
+    "eave_height": 2.7,
+    "ridge_height": 6.4,
+    "roof": "gable",
+    "ridge_azimuth": 90.0,
+    "eave_depth": 0.5
+  },
+  "awnings": [
+    {
+      "id": "awn_S_window1",
+      "anchor": [
+        -3.5,
+        -4.5,
+        2.15
+      ],
+      "azimuth": 180.0,
+      "width": 2.0,
+      "depth": 0.9,
+      "tilt": 12.0
+    },
+    {
+      "id": "awn_S_window2",
+      "anchor": [
+        0.5,
+        -4.5,
+        2.15
+      ],
+      "azimuth": 180.0,
+      "width": 2.0,
+      "depth": 0.9,
+      "tilt": 12.0
+    },
+    {
+      "id": "awn_S_window3",
+      "anchor": [
+        4.0,
+        -4.5,
+        2.15
+      ],
+      "azimuth": 180.0,
+      "width": 1.6,
+      "depth": 0.9,
+      "tilt": 12.0
+    },
+    {
+      "id": "awn_W_window",
+      "anchor": [
+        -6.0,
+        0.0,
+        2.15
+      ],
+      "azimuth": 270.0,
+      "width": 1.8,
+      "depth": 0.8,
+      "tilt": 12.0
+    }
+  ],
+  "porches": [
+    {
+      "id": "porch_entry",
+      "corner": [
+        -2.0,
+        -4.5
+      ],
+      "azimuth": 180.0,
+      "width": 3.2,
+      "depth": 2.0,
+      "height": 2.45,
+      "tilt": 6.0
+    },
+    {
+      "id": "carport",
+      "corner": [
+        6.0,
+        -1.5
+      ],
+      "azimuth": 90.0,
+      "width": 5.5,
+      "depth": 3.2,
+      "height": 2.5,
+      "tilt": 4.0
+    }
+  ],
+  "dormers": [
+    {
+      "id": "dormer_S",
+      "centre": [
+        -2.0,
+        -2.2
+      ],
+      "azimuth": 180.0,
+      "width": 1.8,
+      "depth": 1.6,
+      "height": 1.5,
+      "base_z": 4.2
+    }
+  ],
+  "chimneys": [
+    {
+      "id": "chimney",
+      "centre": [
+        3.0,
+        0.0
+      ],
+      "size": 0.8,
+      "top_z": 7.4
+    }
+  ],
+  "neighbours": [
+    {
+      "id": "nbr_east",
+      "height": 6.0,
+      "footprint": [
+        [
+          13.0,
+          -6.0
+        ],
+        [
+          21.0,
+          -6.0
+        ],
+        [
+          21.0,
+          2.0
+        ],
+        [
+          13.0,
+          2.0
+        ]
+      ]
+    },
+    {
+      "id": "nbr_south",
+      "height": 5.0,
+      "footprint": [
+        [
+          -4.0,
+          -20.0
+        ],
+        [
+          4.0,
+          -20.0
+        ],
+        [
+          4.0,
+          -13.0
+        ],
+        [
+          -4.0,
+          -13.0
+        ]
+      ]
+    }
+  ],
+  "trees": [
+    {
+      "id": "conifer_NW",
+      "position": [
+        -12.0,
+        9.0,
+        0.0
+      ],
+      "height": 15.0,
+      "canopy_radius": 3.2,
+      "profile": "evergreen"
+    },
+    {
+      "id": "decid_SW",
+      "position": [
+        -10.0,
+        -9.0,
+        0.0
+      ],
+      "height": 9.5,
+      "canopy_radius": 4.2,
+      "profile": "deciduous"
+    },
+    {
+      "id": "decid_E",
+      "position": [
+        10.5,
+        3.0,
+        0.0
+      ],
+      "height": 8.0,
+      "canopy_radius": 3.6,
+      "profile": "deciduous"
+    },
+    {
+      "id": "shrub_S",
+      "position": [
+        0.0,
+        -7.0,
+        0.0
+      ],
+      "height": 2.8,
+      "canopy_radius": 1.6,
+      "profile": "shrub"
+    }
+  ],
+  "ground_size": 200.0,
+  "year": 2023
+}

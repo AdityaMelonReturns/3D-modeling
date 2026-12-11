@@ -1,0 +1,319 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Cedar River R1 — Irradiance</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#0d0f12; color:#e8eaed; overflow:hidden;
+         font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  #c { position:fixed; inset:0; display:block; cursor:grab; }
+  #c:active { cursor:grabbing; }
+  .panel { position:fixed; background:rgba(16,19,23,.92); border:1px solid #2a2f37;
+           border-radius:10px; padding:12px 14px; backdrop-filter:blur(8px); }
+  #hud { top:14px; left:14px; max-width:340px; }
+  #hud h1 { margin:0 0 4px; font-size:15px; font-weight:650; letter-spacing:.2px; }
+  #hud .sub { color:#9aa3ad; font-size:11.5px; margin-bottom:10px; }
+  .btn { display:inline-block; padding:6px 11px; margin:0 6px 6px 0; border-radius:7px;
+         border:1px solid #39404a; background:#1b2027; color:#cfd6de; cursor:pointer;
+         font-size:12px; font-weight:600; font-family:inherit; }
+  .btn:hover { border-color:#56606d; }
+  .btn.on { background:#dd6b20; border-color:#dd6b20; color:#fff; }
+  .btn.on.wet { background:#2f855a; border-color:#2f855a; }
+  .btn.sm { padding:4px 9px; font-size:11px; font-weight:600; }
+  #legend { bottom:14px; left:14px; width:268px; }
+  #bar { height:13px; border-radius:3px; margin:7px 0 5px; }
+  .ends { display:flex; justify-content:space-between; color:#9aa3ad; font-size:11px; }
+  #stats { bottom:14px; right:14px; font-size:11.5px; color:#9aa3ad; text-align:right; }
+  #stats b { color:#e8eaed; font-size:13px; }
+  #pick { top:14px; right:14px; width:268px; display:none; }
+  #pick .addr { font-weight:650; margin-bottom:7px; }
+  #pick .row { display:flex; justify-content:space-between; gap:10px; padding:3px 0;
+               border-top:1px solid #23282f; }
+  #pick .row span:first-child { color:#8b94a0; }
+  #pick .row span:last-child { color:#fff; font-weight:600; font-variant-numeric:tabular-nums; }
+  #load { position:fixed; inset:0; display:grid; place-items:center;
+          background:#0d0f12; font-size:14px; color:#9aa3ad; z-index:9; text-align:center; }
+  kbd { background:#23282f; border:1px solid #39404a; border-radius:4px;
+        padding:1px 5px; font-size:11px; }
+  .hint { color:#8b94a0; font-size:11.5px; line-height:1.6; }
+  .hint b { color:#cfd6de; font-weight:600; }
+</style>
+
+<canvas id="c"></canvas>
+<div id="load">loading scene…</div>
+
+<div id="hud" class="panel">
+  <h1>Cedar River R1</h1>
+  <div class="sub">766 buildings · measured LoD2 roofs from 3DEP lidar<br>
+    irradiance per 2.5 m patch · 6,564 lidar trees as occluders</div>
+  <button class="btn on" id="bSun">Sunlight</button><button class="btn" id="bWet">Wetness</button>
+  <div style="margin-top:4px">
+    <button class="btn sm on" id="bTrees">Trees</button><button class="btn sm on" id="bTerr">Terrain</button><button class="btn sm on" id="bWalls">Walls</button>
+  </div>
+  <div class="hint" style="margin-top:8px">
+    <b>Double-click anything to fly to it</b> — that moves the pivot, so you can
+    then orbit and zoom around that house.<br>
+    Scroll zooms toward the cursor · right-drag pans<br>
+    Single click a roof for its numbers · <kbd>F</kbd> fit all · <kbd>R</kbd> reset
+  </div>
+</div>
+
+<div id="legend" class="panel">
+  <div id="lgTitle" style="font-weight:600">Annual sunlight</div>
+  <div id="bar"></div>
+  <div class="ends"><span id="lgLo"></span><span id="lgHi"></span></div>
+  <div class="sub" id="lgNote" style="margin:6px 0 0"></div>
+</div>
+
+<div id="pick" class="panel"></div>
+<div id="stats" class="panel"></div>
+
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const FIELDS = {
+  sun: { file:'R1_scene_SUN.glb', title:'Annual sunlight', unit:'kWh/m²/yr',
+         ramp:['#000004','#3b0f70','#8c2981','#de4968','#fe9f6d','#fcfdbf'],
+         lo:0, hi:1296,
+         note:'bright = most sun. South-facing roof slopes win.' },
+  wet: { file:'R1_scene_WET.glb', title:'Time of wetness', unit:'hours/yr',
+         ramp:['#1a9850','#91cf60','#d9ef8b','#fee08b','#fc8d59','#d73027'],
+         lo:0, hi:3502,
+         note:'red = stays wet. Green dries between storms.' },
+};
+
+const renderer = new THREE.WebGLRenderer({canvas:document.getElementById('c'), antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;          // 1.7M faces: render the map once
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0f12);
+
+const camera = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, 0.5, 20000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.maxPolarAngle = Math.PI * 0.497;
+// The three things that make the scene navigable rather than one fixed pivot:
+controls.zoomToCursor = true;          // scroll goes where the mouse points
+controls.screenSpacePanning = true;    // right-drag slides across the map
+controls.minDistance = 3;              // get right down onto a roof
+controls.zoomSpeed = 1.15;
+
+scene.add(new THREE.HemisphereLight(0xbcd6ff, 0x2b2722, 1.35));
+const sun = new THREE.DirectionalLight(0xfff3e0, 2.0);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0008;
+scene.add(sun); scene.add(sun.target);
+const fill = new THREE.DirectionalLight(0x9ab4d8, 0.35);
+fill.position.set(600, 400, -500); scene.add(fill);
+
+const loader = new GLTFLoader();
+const loaded = {};
+const vis = {trees:true, terrain:true, walls:true};
+let current = null, home = null;
+const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let surfaces = null;
+
+fetch('R1_roofs.json').then(r => r.ok ? r.json() : null).then(d => surfaces = d).catch(()=>{});
+
+/* trimesh writes COLOR_0 as sRGB bytes; three treats COLOR_0 as linear, so
+   without this every colour renders darker and muddier than the colormap. */
+const LUT = new Float32Array(256);
+for (let i = 0; i < 256; i++) {
+  const c = i / 255;
+  LUT[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+function srgbToLinear(geo) {
+  const a = geo.getAttribute('color');
+  if (!a || a.userData?.linear) return;
+  const n = a.count, src = a.array, st = a.itemSize;
+  const byte = src instanceof Uint8Array || src instanceof Uint8ClampedArray;
+  const out = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 3; k++) {
+      const v = src[i * st + k];
+      if (byte) { out[i*3+k] = LUT[v]; }
+      else { out[i*3+k] = v <= 0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }
+    }
+  }
+  const attr = new THREE.BufferAttribute(out, 3);
+  attr.userData = {linear:true};
+  geo.setAttribute('color', attr);
+}
+
+async function show(key) {
+  const f = FIELDS[key];
+  if (!loaded[key]) {
+    const el = document.getElementById('load');
+    el.style.display = 'grid';
+    el.textContent = `loading ${f.title.toLowerCase()} — 38 MB…`;
+    const g = await loader.loadAsync(f.file);
+    g.scene.traverse(o => {
+      if (!o.isMesh) return;
+      // the exported GLB has POSITION + COLOR_0 but no NORMAL, so a lit
+      // material has nothing to shade with and renders black
+      if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+      srgbToLinear(o.geometry);
+      o.material = new THREE.MeshStandardMaterial({
+        vertexColors:true, roughness:0.88, metalness:0,
+        // flat shading keeps each roof plane and each facet crisp; smoothing
+        // across a ridge is what made the old render look like melted wax
+        flatShading:true,
+        side: o.name === 'trees' ? THREE.DoubleSide : THREE.FrontSide});
+      o.castShadow = o.name !== 'terrain';
+      o.receiveShadow = true;
+      o.frustumCulled = true;
+    });
+    loaded[key] = g.scene;
+    if (!home) setupScene(g.scene);
+    el.style.display = 'none';
+    renderer.shadowMap.needsUpdate = true;
+  }
+  if (current) scene.remove(current);
+  current = loaded[key]; scene.add(current);
+  applyVis();
+  renderer.shadowMap.needsUpdate = true;
+
+  document.getElementById('lgTitle').textContent = f.title;
+  document.getElementById('bar').style.background =
+    `linear-gradient(90deg, ${f.ramp.join(',')})`;
+  document.getElementById('lgNote').textContent = f.note;
+  document.getElementById('lgLo').textContent = `${f.lo} ${f.unit}`;
+  document.getElementById('lgHi').textContent = `${f.hi}`;
+  document.getElementById('bSun').className = 'btn' + (key==='sun' ? ' on' : '');
+  document.getElementById('bWet').className = 'btn' + (key==='wet' ? ' on wet' : '');
+}
+
+function setupScene(root) {
+  const box = new THREE.Box3().setFromObject(root);
+  const c = box.getCenter(new THREE.Vector3());
+  const s = box.getSize(new THREE.Vector3());
+  const r = Math.max(s.x, s.z) * 0.62;
+  home = {pos:new THREE.Vector3(c.x - r*0.75, c.y + r*0.80, c.z + r*1.05), tgt:c.clone()};
+  fitAll();
+  controls.maxDistance = r * 5;
+  scene.fog = new THREE.Fog(0x0d0f12, r * 2.4, r * 6.4);
+  sun.position.set(c.x - r*0.7, c.y + r*1.5, c.z + r*0.6);
+  sun.target.position.copy(c);
+  Object.assign(sun.shadow.camera,
+    {left:-r*1.1, right:r*1.1, top:r*1.1, bottom:-r*1.1, near:1, far:r*6});
+  sun.shadow.camera.updateProjectionMatrix();
+  document.getElementById('stats').innerHTML =
+    `<b>766</b> buildings · <b>17,542</b> roof faces<br>` +
+    `<b>35,972</b> patches of 2.5 m · <b>6,564</b> trees`;
+}
+
+function applyVis() {
+  if (!current) return;
+  current.traverse(o => {
+    if (!o.isMesh) return;
+    if (o.name === 'trees')   o.visible = vis.trees;
+    if (o.name === 'terrain') o.visible = vis.terrain;
+    if (o.name === 'walls')   o.visible = vis.walls;
+  });
+  renderer.shadowMap.needsUpdate = true;
+}
+
+/* ---------- navigation ---------- */
+let fly = null;
+function flyTo(point, dist) {
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  const d = dist ?? Math.min(camera.position.distanceTo(controls.target), 110);
+  fly = {t:0, t0:performance.now(),
+         p0:camera.position.clone(), g0:controls.target.clone(),
+         p1:point.clone().add(dir.multiplyScalar(Math.max(d, controls.minDistance*2))),
+         g1:point.clone()};
+}
+function stepFly() {
+  if (!fly) return;
+  const u = Math.min((performance.now() - fly.t0) / 620, 1);
+  const e = u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2;   // easeInOutCubic
+  camera.position.lerpVectors(fly.p0, fly.p1, e);
+  controls.target.lerpVectors(fly.g0, fly.g1, e);
+  if (u >= 1) fly = null;
+}
+function fitAll() {
+  if (!home) return;
+  fly = null;
+  camera.position.copy(home.pos); controls.target.copy(home.tgt); controls.update();
+}
+
+document.getElementById('bTrees').onclick = e => {
+  vis.trees = !vis.trees; e.target.className = 'btn sm' + (vis.trees ? ' on' : ''); applyVis(); };
+document.getElementById('bTerr').onclick = e => {
+  vis.terrain = !vis.terrain; e.target.className = 'btn sm' + (vis.terrain ? ' on' : ''); applyVis(); };
+document.getElementById('bWalls').onclick = e => {
+  vis.walls = !vis.walls; e.target.className = 'btn sm' + (vis.walls ? ' on' : ''); applyVis(); };
+document.getElementById('bSun').onclick = () => show('sun');
+document.getElementById('bWet').onclick = () => show('wet');
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'r' || k === 'f') fitAll();
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+function hitAt(ev) {
+  if (!current) return null;
+  mouse.set((ev.clientX/innerWidth)*2 - 1, -(ev.clientY/innerHeight)*2 + 1);
+  raycaster.setFromCamera(mouse, camera);
+  return raycaster.intersectObject(current, true)[0] || null;
+}
+
+// double-click moves the pivot: this is what lets you reach every house
+renderer.domElement.addEventListener('dblclick', ev => {
+  const hit = hitAt(ev);
+  if (hit) flyTo(hit.point);
+});
+
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => down = {x:e.clientX, y:e.clientY});
+renderer.domElement.addEventListener('pointerup', ev => {
+  if (!down || Math.hypot(ev.clientX-down.x, ev.clientY-down.y) > 4) return;  // a drag
+  if (!surfaces) return;
+  const box = document.getElementById('pick');
+  const hit = hitAt(ev);
+  if (!hit || hit.object.name === 'terrain' || hit.object.name === 'trees') {
+    box.style.display='none'; return;
+  }
+  // viewer frame -> ENU, then nearest solved roof plane
+  const p = hit.point, x = p.x, y = -p.z, z = p.y;
+  let best = null, bd = 1e9;
+  for (const s of surfaces) {
+    const d = (s.x-x)**2 + (s.y-y)**2 + (s.z-z)**2;
+    if (d < bd) { bd = d; best = s; }
+  }
+  if (!best || bd > 400) { box.style.display='none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = `<div class="addr">${best.a || 'building ' + best.b}</div>` +
+    `<div class="row"><span>roof plane</span><span>${best.az.toFixed(0)}° @ ${best.ti.toFixed(0)}°</span></div>` +
+    `<div class="row"><span>area</span><span>${best.ar.toFixed(0)} m²</span></div>` +
+    `<div class="row"><span>sunlight</span><span>${best.kw.toFixed(0)} kWh/m²/yr</span></div>` +
+    `<div class="row"><span>driving rain</span><span>${best.rn.toFixed(0)} l/m²/yr</span></div>` +
+    `<div class="row"><span>time of wetness</span><span>${best.hw.toFixed(0)} h/yr</span></div>` +
+    `<div class="row" style="border-top:1px solid #23282f;margin-top:4px;padding-top:6px">` +
+      `<span style="color:#6b7684;font-size:11px">double-click to fly here</span><span></span></div>`;
+});
+
+(function tick(){
+  requestAnimationFrame(tick);
+  stepFly();
+  controls.update();
+  renderer.render(scene, camera);
+})();
+show('sun');
+</script>

@@ -1,0 +1,80 @@
+{
+  "_comment": [
+    "House 1 re-run through the v3 engine.",
+    "Building dimensions and orientation are UNCHANGED from the v1 deliverable",
+    "(provisional: EXIF compass + photo-estimated sizes) so the only differences",
+    "from the delivered numbers are the three engine fixes:",
+    "  1. ground-reflected light restored (was collapsing to ~0)",
+    "  2. anisotropic Perez sky instead of a single view factor",
+    "  3. rain flux correct for tilted surfaces (roofs were 5x under-counted)",
+    "plus seasonal canopies. No geometry was changed, so the comparison is clean."
+  ],
+  "name": "House 1 (Shelton) - v3 re-run",
+  "year": 2023,
+  "site": {
+    "lat": 47.208806,
+    "lon": -123.109421,
+    "tz": "Etc/GMT+8",
+    "alt": 45
+  },
+  "building": {
+    "centre": [
+      -4.9,
+      5.6
+    ],
+    "length": 11.0,
+    "width": 8.5,
+    "eave_height": 2.6,
+    "ridge_height": 7.35,
+    "roof": "gable",
+    "ridge_azimuth": 74.5,
+    "eave_depth": 0.5
+  },
+  "trees": [
+    {
+      "id": "conifer_N",
+      "position": [
+        -4.9,
+        15.6,
+        0.0
+      ],
+      "height": 14.0,
+      "canopy_radius": 3.0,
+      "profile": "evergreen"
+    },
+    {
+      "id": "decid_E",
+      "position": [
+        4.6,
+        6.6,
+        0.0
+      ],
+      "height": 9.0,
+      "canopy_radius": 4.0,
+      "profile": "deciduous"
+    },
+    {
+      "id": "decid_SW",
+      "position": [
+        -12.4,
+        -0.9,
+        0.0
+      ],
+      "height": 8.0,
+      "canopy_radius": 3.5,
+      "profile": "deciduous"
+    },
+    {
+      "id": "shrub_S",
+      "position": [
+        -4.9,
+        -0.4,
+        0.0
+      ],
+      "height": 3.0,
+      "canopy_radius": 1.8,
+      "profile": "shrub"
+    }
+  ],
+  "ground_size": 200.0
+}
