@@ -41,10 +41,12 @@ sun across roof patches: 0 – 1,389 kWh/m²/yr
 | Best solar roof | 1646 LAKE YOUNGS WAY SE — **1,191 kWh/m²/yr**, 195 m² |
 | Wettest roof | 3409 SE 7TH ST — **3,502 h/yr**, only 757 kWh/m²/yr of sun |
 
-`docs/results/R1_neighbourhood.png` is the map; `R1_by_building.csv` has one row
+`docs/results/city/R1_neighbourhood.png` is the map; `R1_by_building.csv` has one row
 per address.
 
 ### House 1 — the method, end to end on photographs
+
+Pictures and tables: `docs/results/house/` (overview, photo scan, photos used, per-surface table).
 
 ```
 envelope:  sun 796 kWh/m²/yr · rain 658 l/m²/yr · wet 2,033 h/yr
@@ -100,7 +102,7 @@ wind-driven rain entirely.
 | `engine/v3/` | current engine: `solver3`, `moisture`, `canopy`, `weather3`, plus scene definitions |
 | `city/` | Cedar River adapter: `rf_scene` (load + orient + plane-cluster), `rf_solve` (Embree), `rf_glb` (coloured scene export), `viewer_index.html` |
 | `runpod/` | GPU runbook — only needed for photogrammetry |
-| `docs/` | `DESIGN_house_study.md` (full House 1 write-up), `results/` |
+| `docs/` | `DESIGN_house_study.md` (full House 1 write-up), `irradiance_brief.docx`, `results/house/` + `results/city/` |
 
 ---
 
