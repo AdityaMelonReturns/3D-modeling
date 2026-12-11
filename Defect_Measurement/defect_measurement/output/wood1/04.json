@@ -1,0 +1,268 @@
+{
+ "defect": "wood1",
+ "shot": "04",
+ "photo": "wood1__shot_04.jpg",
+ "box_xyxy": [
+  250,
+  650,
+  750,
+  950
+ ],
+ "box_source": "hand-drawn (prompts/wood1.json)",
+ "edge_type": "crisp",
+ "image_size": [
+  1920,
+  996
+ ],
+ "focal_px": 746.6666666666666,
+ "sam2": {
+  "score": 0.6973778605461121,
+  "neg_points": [
+   [
+    500,
+    830
+   ]
+  ],
+  "pos_points": []
+ },
+ "clipped": {
+  "at_photo_edge": false,
+  "at_box_edge": true,
+  "meaning": "outline touches the box - widen the box if the defect continues"
+ },
+ "scale": {
+  "source": "reference:lumber_2x6_face",
+  "confidence": "medium",
+  "notes": [
+   "across the object only; assumed the same along it"
+  ],
+  "card_on_surface": true,
+  "card_dims_cm": [
+   17.0,
+   2.1
+  ],
+  "card_dims_source": "read from printed cm ticks in 9 clear photos (17.0 cm, IQR 16.9-17.3); confirm with tape",
+  "flatness": "assumed flat by surface type (no LiDAR in capture)",
+  "reference": {
+   "n_objects_found": 1,
+   "n_objects_used": 1,
+   "objects": [
+    "lumber_2x6_face"
+   ],
+   "found": true,
+   "px_per_cm": 15.482710763281002,
+   "uncertainty_pct": 10.2,
+   "spread_pct": null,
+   "agree": true,
+   "confidence": "medium",
+   "notes": [],
+   "each": {
+    "lumber_2x6_face": 15.48
+   },
+   "n_repeats": 1,
+   "reference_size_source": "PS 20 via SFPA Standard Sizing: nominal 6 in -> 5-1/2 in dressed dry - https://www.southernpine.com/resources/specifying-southern-pine-lumber/standard-sizing/",
+   "scale_direction": "across the object only; assumed the same along it",
+   "object": "lumber_2x6_face"
+  },
+  "px_per_cm": 15.482710763281002,
+  "inferred": true,
+  "rectification": "none - scale only, one direction (see reference.scale_direction)",
+  "reference_size_source": "PS 20 via SFPA Standard Sizing: nominal 6 in -> 5-1/2 in dressed dry - https://www.southernpine.com/resources/specifying-southern-pine-lumber/standard-sizing/",
+  "n_repeats": 1,
+  "reference_objects": [
+   {
+    "object": "lumber_2x6_face",
+    "found": true,
+    "reference_size_cm": 13.97,
+    "reference_size_source": "PS 20 via SFPA Standard Sizing: nominal 6 in -> 5-1/2 in dressed dry - https://www.southernpine.com/resources/specifying-southern-pine-lumber/standard-sizing/",
+    "same_surface": true,
+    "pattern_direction_deg": -2.8,
+    "direction_coherence": 0.33,
+    "profile_band_shifted": false,
+    "n_repeats": 1,
+    "width_px": 216.3,
+    "edges_angle_deg": 6.4,
+    "method": "manual edge clicks, snapped to the strongest nearby edge",
+    "px_per_cm": 15.482710763281002,
+    "scale_direction": "across the object only; assumed the same along it",
+    "uncertainty_pct": 10.2,
+    "confidence": "medium",
+    "notes": []
+   }
+  ]
+ },
+ "rejected_card_candidates": [
+  {
+   "center": [
+    484,
+    796
+   ],
+   "length_px": 350,
+   "why": [
+    "aspect 2.8 not ruler-like",
+    "fill 0.09 too ragged",
+    "solidity 0.18 too ragged",
+    "ends differ 5.1x in width - outline cut short (glare/occlusion)"
+   ]
+  },
+  {
+   "center": [
+    497,
+    799
+   ],
+   "length_px": 391,
+   "why": [
+    "aspect 2.8 not ruler-like",
+    "fill 0.20 too ragged",
+    "solidity 0.35 too ragged",
+    "ends differ 2.1x in width - outline cut short (glare/occlusion)"
+   ]
+  },
+  {
+   "center": [
+    1177,
+    611
+   ],
+   "length_px": 405,
+   "why": [
+    "fill 0.58 too ragged",
+    "solidity 0.61 too ragged"
+   ]
+  },
+  {
+   "center": [
+    1739,
+    229
+   ],
+   "length_px": 385,
+   "why": [
+    "fill 0.30 too ragged",
+    "solidity 0.50 too ragged",
+    "ends differ 39.4x in width - outline cut short (glare/occlusion)"
+   ]
+  },
+  {
+   "center": [
+    1324,
+    182
+   ],
+   "length_px": 378,
+   "why": [
+    "aspect 2.3 not ruler-like",
+    "fill 0.24 too ragged",
+    "solidity 0.32 too ragged",
+    "ends differ 5.3x in width - outline cut short (glare/occlusion)"
+   ]
+  },
+  {
+   "center": [
+    1756,
+    103
+   ],
+   "length_px": 391,
+   "why": [
+    "aspect 2.4 not ruler-like",
+    "fill 0.29 too ragged",
+    "solidity 0.42 too ragged",
+    "ends differ 18.1x in width - outline cut short (glare/occlusion)"
+   ]
+  }
+ ],
+ "measurements": {
+  "area": {
+   "value": 126.52,
+   "unit": "cm2",
+   "scale_source": "reference:lumber_2x6_face",
+   "confidence": "medium",
+   "inferred": true,
+   "uncertainty_pct": 20.4
+  },
+  "length": {
+   "value": 35.18,
+   "unit": "cm",
+   "scale_source": "reference:lumber_2x6_face",
+   "confidence": "medium",
+   "inferred": true,
+   "uncertainty_pct": 10.2,
+   "pieces_cm": [
+    35.18
+   ],
+   "method": "along skeleton (longest path per piece)"
+  },
+  "width": {
+   "value": 3.0,
+   "unit": "cm",
+   "scale_source": "reference:lumber_2x6_face",
+   "confidence": "medium",
+   "inferred": true,
+   "max_p95_cm": 4.78,
+   "method": "2 x distance-to-edge on skeleton"
+  },
+  "extent": {
+   "value": 28.01,
+   "unit": "cm",
+   "scale_source": "reference:lumber_2x6_face",
+   "confidence": "medium",
+   "inferred": true,
+   "across_cm": 9.95,
+   "method": "min-area rectangle (overall L x W)"
+  }
+ },
+ "library_only": {
+  "found": true,
+  "same_as_main": true,
+  "px_per_cm": 15.48,
+  "objects": [
+   "lumber_2x6_face"
+  ],
+  "confidence": "medium",
+  "uncertainty_pct": 10.2,
+  "notes": [],
+  "area_cm2": 126.52,
+  "length_cm": 35.18,
+  "width_cm": 2.996,
+  "extent_cm": [
+   28.01,
+   9.95
+  ]
+ },
+ "depth": {
+  "band": null,
+  "source": null,
+  "note": "not probed - depth is never read from the image",
+  "dark_core": {
+   "core_fraction": 0.287,
+   "core_px": 8712,
+   "inside_vs_rim_brightness": 0.716,
+   "core_vs_rim_brightness": 0.422,
+   "threshold_L": 61.2,
+   "rim_median_L": 102.0,
+   "rim_spread": 0.596,
+   "rim_uneven": true,
+   "core_area_cm2": 36.34,
+   "scale_source": "reference:lumber_2x6_face",
+   "confidence": "medium",
+   "meaning": "pixels much darker than the clean rim - the likely core of deep damage; an area, NOT a depth (rot is dark even when flat)"
+  },
+  "features": {
+   "inside_vs_rim_brightness": 0.7157,
+   "core_vs_rim_brightness": 0.4216,
+   "core_fraction": 0.2872,
+   "colour_diff_median": 39.7115,
+   "colour_diff_p90": 66.0757,
+   "texture_var_inside_vs_rim": 0.0476,
+   "edge_density_inside": 0.0952,
+   "edge_density_rim": 0.277,
+   "solidity": 0.5952,
+   "elongation": 2.8147,
+   "opening_narrowness": 0.1798,
+   "area_px": 30329.0
+  },
+  "classifier": {
+   "band": null,
+   "status": "not trained - needs 200 probe-labelled defects (see train_depth_band.py)"
+  }
+ },
+ "severity_band": "severe",
+ "severity_note": "thresholds carried over from earlier code - need recalibration"
+}

@@ -1,0 +1,26 @@
+{
+ "deck_board": {
+  "n": 5,
+  "median_cm": 4.02,
+  "standard_cm": 14.446250000000001,
+  "trusted": false
+ },
+ "fence_picket_1x6": {
+  "n": 5,
+  "median_cm": 6.94,
+  "standard_cm": 13.97,
+  "trusted": false
+ },
+ "lumber_2x6_face": {
+  "n": 2,
+  "median_cm": 13.315,
+  "standard_cm": 13.97,
+  "trusted": true
+ },
+ "shingle_3tab": {
+  "n": 1,
+  "median_cm": 10.79,
+  "standard_cm": 12.7,
+  "trusted": false
+ }
+}

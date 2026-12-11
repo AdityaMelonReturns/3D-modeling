@@ -1,0 +1,74 @@
+{
+ "04": [
+  {
+   "object": "fence_picket_1x6",
+   "box": [
+    470,
+    150,
+    950,
+    950
+   ],
+   "same_surface": true
+  }
+ ],
+ "08": [
+  {
+   "object": "fence_picket_1x6",
+   "box": [
+    820,
+    0,
+    1380,
+    560
+   ],
+   "same_surface": true
+  }
+ ],
+ "09": [
+  {
+   "object": "fence_picket_1x6",
+   "box": [
+    960,
+    250,
+    1900,
+    640
+   ],
+   "same_surface": true
+  }
+ ],
+ "10": [
+  {
+   "object": "fence_picket_1x6",
+   "box": [
+    900,
+    400,
+    1200,
+    996
+   ],
+   "same_surface": true
+  }
+ ],
+ "11": [
+  {
+   "object": "fence_picket_1x6",
+   "box": [
+    1050,
+    350,
+    1900,
+    850
+   ],
+   "same_surface": true
+  }
+ ],
+ "15": [
+  {
+   "object": "fence_picket_1x6",
+   "box": [
+    850,
+    300,
+    1080,
+    996
+   ],
+   "same_surface": true
+  }
+ ]
+}

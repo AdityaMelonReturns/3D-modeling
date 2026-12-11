@@ -1,0 +1,195 @@
+{
+ "defect": "roof",
+ "shot": "01",
+ "photo": "roof__shot_01.jpg",
+ "box_xyxy": [
+  540,
+  0,
+  1050,
+  230
+ ],
+ "box_source": "hand-drawn (prompts/roof.json)",
+ "edge_type": "thin",
+ "image_size": [
+  1920,
+  996
+ ],
+ "focal_px": 746.6666666666666,
+ "clipped": {
+  "at_photo_edge": false,
+  "at_box_edge": false,
+  "meaning": null
+ },
+ "scale": {
+  "source": "reference:shingle_3tab",
+  "confidence": "low",
+  "notes": [
+   "weak pattern fit (few repeats / weak periodicity / outside the pattern)",
+   "across the repeats only; assumed the same along them"
+  ],
+  "card_on_surface": true,
+  "card_dims_cm": [
+   17.0,
+   2.1
+  ],
+  "card_dims_source": "read from printed cm ticks in 9 clear photos (17.0 cm, IQR 16.9-17.3); confirm with tape",
+  "flatness": "assumed flat by surface type (no LiDAR in capture)",
+  "reference": {
+   "n_objects_found": 1,
+   "n_objects_used": 1,
+   "objects": [
+    "shingle_3tab"
+   ],
+   "found": true,
+   "px_per_cm": 8.979550056242967,
+   "uncertainty_pct": 11.4,
+   "spread_pct": null,
+   "agree": true,
+   "confidence": "low",
+   "notes": [
+    "weak pattern fit (few repeats / weak periodicity / outside the pattern)"
+   ],
+   "each": {
+    "shingle_3tab": 8.98
+   },
+   "n_repeats": 5,
+   "reference_size_source": "GAF Royal Sovereign specifications: 12 x 36 in, 5 in (127 mm) exposure - https://www.gaf.com/en-us/products/royal-sovereign/specifications",
+   "scale_direction": "across the repeats only; assumed the same along them",
+   "object": "shingle_3tab"
+  },
+  "px_per_cm": 8.979550056242967,
+  "inferred": true,
+  "rectification": "none - scale only, one direction (see reference.scale_direction)",
+  "reference_size_source": "GAF Royal Sovereign specifications: 12 x 36 in, 5 in (127 mm) exposure - https://www.gaf.com/en-us/products/royal-sovereign/specifications",
+  "n_repeats": 5,
+  "reference_objects": [
+   {
+    "object": "shingle_3tab",
+    "found": true,
+    "reference_size_cm": 12.7,
+    "reference_size_source": "GAF Royal Sovereign specifications: 12 x 36 in, 5 in (127 mm) exposure - https://www.gaf.com/en-us/products/royal-sovereign/specifications",
+    "same_surface": true,
+    "pattern_direction_deg": 77.1,
+    "direction_coherence": 0.36,
+    "profile_band_shifted": false,
+    "n_repeats": 5,
+    "periodicity": 0.28,
+    "spacing_px": 114.04,
+    "spacing_px_mean": 115.0,
+    "fit_resid_px": 11.7,
+    "query_inside_pattern": true,
+    "px_per_cm": 8.979550056242967,
+    "scale_direction": "across the repeats only; assumed the same along them",
+    "uncertainty_pct": 11.4,
+    "confidence": "low",
+    "notes": [
+     "weak pattern fit (few repeats / weak periodicity / outside the pattern)"
+    ]
+   }
+  ]
+ },
+ "rejected_card_candidates": [
+  {
+   "center": [
+    794,
+    533
+   ],
+   "length_px": 168,
+   "why": [
+    "aspect 4.6 not ruler-like",
+    "only 168 px long - too small to scale from"
+   ]
+  },
+  {
+   "center": [
+    1603,
+    397
+   ],
+   "length_px": 228,
+   "why": [
+    "aspect 3.7 not ruler-like"
+   ]
+  },
+  {
+   "center": [
+    802,
+    532
+   ],
+   "length_px": 185,
+   "why": [
+    "aspect 4.2 not ruler-like",
+    "fill 0.67 too ragged",
+    "only 185 px long - too small to scale from"
+   ]
+  },
+  {
+   "center": [
+    1609,
+    405
+   ],
+   "length_px": 259,
+   "why": [
+    "aspect 3.3 not ruler-like"
+   ]
+  }
+ ],
+ "measurements": {
+  "length": {
+   "value": 26.67,
+   "unit": "cm",
+   "scale_source": "reference:shingle_3tab",
+   "confidence": "low",
+   "inferred": true,
+   "uncertainty_pct": 11.4,
+   "pieces_cm": [
+    13.34,
+    13.33
+   ],
+   "method": "along skeleton (longest path per piece)"
+  },
+  "width": {
+   "value": 0.45,
+   "unit": "cm",
+   "scale_source": "reference:shingle_3tab",
+   "confidence": "low",
+   "inferred": true,
+   "max_p95_cm": 0.66,
+   "method": "2 x distance-to-edge on skeleton"
+  },
+  "extent": {
+   "value": 25.46,
+   "unit": "cm",
+   "scale_source": "reference:shingle_3tab",
+   "confidence": "low",
+   "inferred": true,
+   "across_cm": 2.89,
+   "method": "min-area rectangle (overall L x W)"
+  }
+ },
+ "library_only": {
+  "found": true,
+  "same_as_main": true,
+  "px_per_cm": 8.98,
+  "objects": [
+   "shingle_3tab"
+  ],
+  "confidence": "low",
+  "uncertainty_pct": 11.4,
+  "notes": [
+   "weak pattern fit (few repeats / weak periodicity / outside the pattern)"
+  ],
+  "length_cm": 26.67,
+  "width_cm": 0.445,
+  "extent_cm": [
+   25.46,
+   2.89
+  ]
+ },
+ "depth": {
+  "band": null,
+  "source": null,
+  "note": "not probed - depth is never read from the image"
+ },
+ "severity_band": "moderate",
+ "severity_note": "thresholds carried over from earlier code - need recalibration"
+}

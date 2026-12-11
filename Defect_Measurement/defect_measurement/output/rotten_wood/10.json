@@ -1,0 +1,253 @@
+{
+ "defect": "rotten_wood",
+ "shot": "10",
+ "photo": "rotten_wood__shot_10.jpg",
+ "box_xyxy": [
+  880,
+  0,
+  1100,
+  340
+ ],
+ "box_source": "hand-drawn (prompts/rotten_wood.json)",
+ "edge_type": "crisp",
+ "image_size": [
+  1920,
+  996
+ ],
+ "focal_px": 746.6666666666666,
+ "sam2": {
+  "score": 0.8288622498512268,
+  "neg_points": [],
+  "pos_points": []
+ },
+ "clipped": {
+  "at_photo_edge": true,
+  "at_box_edge": true,
+  "meaning": "defect continues outside the photo - sizes are lower bounds"
+ },
+ "scale": {
+  "source": "card",
+  "confidence": "low",
+  "notes": [
+   "card held in the air, not on the defect's surface - size is approximate"
+  ],
+  "card_on_surface": false,
+  "card_dims_cm": [
+   17.0,
+   2.1
+  ],
+  "card_dims_source": "read from printed cm ticks in 9 clear photos (17.0 cm, IQR 16.9-17.3); confirm with tape",
+  "flatness": "assumed flat by surface type (no LiDAR in capture)",
+  "card": {
+   "length_px": 436.78076171875,
+   "width_px": 56.54838943481445,
+   "aspect": 7.724017714461069,
+   "fill": 0.8405923729394591,
+   "solidity": 0.8916469830362894,
+   "implied_distance_cm": 29.061109018136584,
+   "end_width_ratio": 1.1000360764107173,
+   "quad": [
+    [
+     1227.2569029474316,
+     196.37249452389753
+    ],
+    [
+     1253.7694619657136,
+     632.4160107333757
+    ],
+    [
+     1306.7274790943566,
+     628.2570042533775
+    ],
+    [
+     1275.398975979653,
+     192.59170353968864
+    ]
+   ],
+   "threshold": [
+    35,
+    70
+   ],
+   "tick_check": {
+    "px_per_cm_from_ticks": 21.8,
+    "body_cm_implied": 20.03,
+    "periodicity": 0.22,
+    "verdict": "ticks too faint to cross-check"
+   }
+  },
+  "px_per_cm": 25.692985983455884,
+  "rectification": "homography (card trapezoid)",
+  "homography_vs_affine_pct": 17.496460981215733,
+  "reference_objects": [
+   {
+    "object": "fence_picket_1x6",
+    "found": false,
+    "reference_size_cm": 13.97,
+    "reference_size_source": "Lowe's Severe Weather cedar dog-ear picket: actual 0.625 x 5.5 in; same 5-1/2 in width in other suppliers' listings - https://www.lowes.com/pd/Severe-Weather-Common-5-8-in-x-5-1-2-in-x-6-ft-Actual-0-625-in-x-5-5-in-x-6-ft-Cedar-Dog-Ear-Fence-Picket/3556636",
+    "same_surface": true,
+    "reason": "fence_picket_1x6 failed calibration in this job: by the ruler it measures 6.9 cm in 5 photos, not the standard 14.0 cm - not used"
+   }
+  ],
+  "cross_check": {
+   "verdict": "no reference object to cross-check against",
+   "where": "at the ruler's position"
+  }
+ },
+ "rejected_card_candidates": [
+  {
+   "center": [
+    136,
+    93
+   ],
+   "length_px": 272,
+   "why": [
+    "aspect 2.8 not ruler-like",
+    "fill 0.32 too ragged",
+    "solidity 0.43 too ragged",
+    "ends differ 1.8x in width - outline cut short (glare/occlusion)"
+   ]
+  },
+  {
+   "center": [
+    135,
+    460
+   ],
+   "length_px": 169,
+   "why": [
+    "aspect 2.4 not ruler-like",
+    "fill 0.23 too ragged",
+    "solidity 0.35 too ragged",
+    "only 169 px long - too small to scale from",
+    "ends differ 6.8x in width - outline cut short (glare/occlusion)"
+   ]
+  },
+  {
+   "center": [
+    61,
+    344
+   ],
+   "length_px": 226,
+   "why": [
+    "aspect 1.9 not ruler-like",
+    "fill 0.39 too ragged",
+    "solidity 0.46 too ragged",
+    "ends differ 3.6x in width - outline cut short (glare/occlusion)"
+   ]
+  },
+  {
+   "center": [
+    716,
+    245
+   ],
+   "length_px": 300,
+   "why": [
+    "fill 0.70 too ragged",
+    "ends differ 2.7x in width - outline cut short (glare/occlusion)"
+   ]
+  },
+  {
+   "center": [
+    134,
+    129
+   ],
+   "length_px": 279,
+   "why": [
+    "aspect 1.6 not ruler-like",
+    "fill 0.46 too ragged",
+    "solidity 0.57 too ragged",
+    "ends differ 2.1x in width - outline cut short (glare/occlusion)"
+   ]
+  },
+  {
+   "center": [
+    913,
+    200
+   ],
+   "length_px": 336,
+   "why": [
+    "aspect 1.5 not ruler-like",
+    "fill 0.52 too ragged",
+    "ends differ 15.9x in width - outline cut short (glare/occlusion)"
+   ]
+  }
+ ],
+ "measurements": {
+  "area": {
+   "value": 91.85,
+   "unit": "cm2",
+   "scale_source": "card",
+   "confidence": "low",
+   "uncertainty_pct": 55.7,
+   "lower_bound": true
+  },
+  "length": {
+   "value": 18.13,
+   "unit": "cm",
+   "scale_source": "card",
+   "confidence": "low",
+   "uncertainty_pct": 17.0,
+   "pieces_cm": [
+    18.13
+   ],
+   "method": "along skeleton (longest path per piece)",
+   "lower_bound": true
+  },
+  "width": {
+   "value": 1.84,
+   "unit": "cm",
+   "scale_source": "card",
+   "confidence": "low",
+   "max_p95_cm": 6.38,
+   "method": "2 x distance-to-edge on skeleton"
+  },
+  "extent": {
+   "value": 11.59,
+   "unit": "cm",
+   "scale_source": "card",
+   "confidence": "low",
+   "across_cm": 11.41,
+   "method": "min-area rectangle (overall L x W)",
+   "lower_bound": true
+  }
+ },
+ "library_only": {
+  "found": false,
+  "reason": "the defect is outside the area where this object was marked - scale would be extrapolated"
+ },
+ "depth": {
+  "band": null,
+  "source": null,
+  "note": "not probed - depth is never read from the image",
+  "dark_core": {
+   "core_fraction": 0.0,
+   "core_px": 0,
+   "inside_vs_rim_brightness": 0.855,
+   "core_vs_rim_brightness": null,
+   "threshold_L": 66.0,
+   "rim_median_L": 110.0,
+   "rim_spread": 0.445,
+   "rim_uneven": true,
+   "meaning": "pixels much darker than the clean rim - the likely core of deep damage; an area, NOT a depth (rot is dark even when flat)"
+  },
+  "features": {
+   "inside_vs_rim_brightness": 0.8545,
+   "core_vs_rim_brightness": null,
+   "core_fraction": 0.0,
+   "colour_diff_median": 19.0,
+   "colour_diff_p90": 45.0555,
+   "texture_var_inside_vs_rim": 1.3235,
+   "edge_density_inside": 0.3167,
+   "edge_density_rim": 0.2153,
+   "solidity": 0.9157,
+   "elongation": 1.0921,
+   "opening_narrowness": 0.6734,
+   "area_px": 45937.0
+  },
+  "classifier": {
+   "band": null,
+   "status": "not trained - needs 200 probe-labelled defects (see train_depth_band.py)"
+  }
+ },
+ "severity_band": "severe",
+ "severity_note": "thresholds carried over from earlier code - need recalibration"
+}
