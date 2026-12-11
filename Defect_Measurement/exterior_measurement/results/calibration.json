@@ -1,0 +1,5 @@
+{
+ "ridge_k": 1.1571428571428573,
+ "n_houses": 75,
+ "meaning": "ruler ridge x k = calibrated ridge; learned from street-view geometry, not LiDAR"
+}
